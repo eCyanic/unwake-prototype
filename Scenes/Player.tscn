@@ -1,0 +1,71 @@
+[gd_scene format=3 uid="uid://0765q7yowvpo"]
+
+[ext_resource type="Script" uid="uid://dqrjwbknte8ta" path="res://scripts/Player.gd" id="1_f50pn"]
+[ext_resource type="Script" uid="uid://c23pohraplc1o" path="res://scripts/resource_ui.gd" id="2_kyqiw"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_f50pn"]
+radius = 16.03122
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_ij6vw"]
+radius = 33.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rpqav"]
+size = Vector2(67, 20)
+
+[node name="Player" type="CharacterBody2D" unique_id=402052298]
+script = ExtResource("1_f50pn")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1222827649]
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1147408518]
+shape = SubResource("CircleShape2D_f50pn")
+
+[node name="ParryWindowTimer" type="Timer" parent="." unique_id=616086095]
+wait_time = 0.13
+one_shot = true
+
+[node name="ParryArea" type="Area2D" parent="." unique_id=1305455361]
+
+[node name="ParryCollider" type="CollisionShape2D" parent="ParryArea" unique_id=2118833691]
+shape = SubResource("CircleShape2D_ij6vw")
+
+[node name="ParryCooldownTimer" type="Timer" parent="." unique_id=435240925]
+wait_time = 2.0
+one_shot = true
+
+[node name="AttackArea" type="Area2D" parent="." unique_id=2099909376]
+position = Vector2(-127, 0)
+
+[node name="ColorRect" type="ColorRect" parent="AttackArea" unique_id=1646807907]
+offset_left = 24.0
+offset_top = -8.0
+offset_right = 50.02775
+offset_bottom = 19.745312
+scale = Vector2(2.3820732, 0.576674)
+color = Color(1, 0, 0, 1)
+
+[node name="AttackCollider" type="CollisionShape2D" parent="AttackArea" unique_id=1874266130]
+position = Vector2(55.5, 0)
+shape = SubResource("RectangleShape2D_rpqav")
+
+[node name="AttackDurationTimer" type="Timer" parent="." unique_id=1881119921]
+wait_time = 0.1
+one_shot = true
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=527249447]
+
+[node name="ResourceUI" type="Control" parent="CanvasLayer" unique_id=665381976]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("2_kyqiw")
+
+[connection signal="timeout" from="ParryWindowTimer" to="." method="_on_parry_window_timer_timeout"]
+[connection signal="area_entered" from="ParryArea" to="." method="_on_parry_area_area_entered"]
+[connection signal="body_entered" from="ParryArea" to="." method="_on_parry_area_body_entered"]
+[connection signal="body_entered" from="AttackArea" to="." method="_on_attack_area_body_entered"]

@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://dbt2bc3tgovhr"]
+
+[ext_resource type="Script" uid="uid://cy4anke7r8fot" path="res://scripts/boss.gd" id="1_0154r"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0154r"]
+size = Vector2(171.42154, 32.058815)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_22cta"]
+size = Vector2(154.71115, 156.74763)
+
+[node name="Boss" type="CharacterBody2D" unique_id=1781101112]
+scale = Vector2(2.04, 2.04)
+script = ExtResource("1_0154r")
+
+[node name="Pivot" type="Node2D" parent="." unique_id=1478188867]
+position = Vector2(3.8146973e-06, 0)
+
+[node name="BossWeapon" type="Area2D" parent="Pivot" unique_id=1003690203]
+position = Vector2(-3.695488e-06, -3.8146973e-06)
+
+[node name="ColorRect" type="ColorRect" parent="Pivot/BossWeapon" unique_id=2003657166]
+offset_left = 46.07843
+offset_top = -9.803917
+offset_right = 221.82352
+offset_bottom = 30.196083
+scale = Vector2(0.60966283, 0.5218742)
+color = Color(0.8, 0.8, 0.8, 1)
+
+[node name="BossWeapCollide" type="CollisionShape2D" parent="Pivot/BossWeapon" unique_id=2144035275]
+position = Vector2(99.50982, 0.49020004)
+scale = Vector2(0.60966283, 0.5218742)
+shape = SubResource("RectangleShape2D_0154r")
+
+[node name="BodyVisual" type="ColorRect" parent="." unique_id=69036556]
+offset_left = -36.27451
+offset_top = -36.27451
+offset_right = 89.725494
+offset_bottom = 89.725494
+scale = Vector2(0.57964665, 0.57964665)
+color = Color(1, 0.49411765, 0, 1)
+metadata/_edit_use_anchors_ = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=390913958]
+visible = false
+position = Vector2(0, 2.3841858e-07)
+scale = Vector2(0.48856744, 0.48844525)
+shape = SubResource("RectangleShape2D_22cta")
+
+[node name="AttackTimer" type="Timer" parent="." unique_id=1527669192]
+wait_time = 3.0
+autostart = true
