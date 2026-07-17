@@ -26,18 +26,22 @@ var knockback_velocity = Vector2.ZERO
 func _ready():
 	weapon_area.monitoring = false
 	weapon_area.visible = true 
-	
 	weapon_area.area_entered.connect(_on_weapon_hit_player_shield)
 	weapon_area.body_entered.connect(_on_weapon_hit_player_body)
 	attack_timer.timeout.connect(_start_attack_sequence)
-	
 	body_visual.color = base_color
+	#Below is to make sure we don't get glued together if player collides from bottom collision.
+	motion_mode = MOTION_MODE_GROUNDED
+	safe_margin = 0.16
 
 func _physics_process(delta):
-	# Handle body knockback
+# Handle body knockback decay
 	knockback_velocity = knockback_velocity.move_toward(Vector2.ZERO, 500 * delta)
 	velocity = knockback_velocity
-	move_and_slide()
+	# ONLY move_and_slide if the boss actually has a reason to move!
+	# This stops the boss from aggressively 'shoving' back against the player when idle
+	if velocity != Vector2.ZERO or current_state == State.SWINGING:
+		move_and_slide()
 
 	match current_state:
 		State.IDLE:

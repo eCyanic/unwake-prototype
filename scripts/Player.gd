@@ -27,10 +27,10 @@ func _ready():
 	parry_area.monitoring = false
 	attack_area.monitoring = false
 	attack_area.visible = false # Hide attack visual by default
-	
-	# Connect cooldown timer
 	parry_cooldown_timer.timeout.connect(_on_cooldown_finished)
 	attack_duration_timer.timeout.connect(_on_attack_finished)
+	motion_mode = MOTION_MODE_GROUNDED # Explicitly tell Godot this is a top-down/grounded style body
+	safe_margin = 0.16 # Slightly wider margin gives the engine breathing room to separate overlapping shapes
 
 func _physics_process(delta):
 	# If dashing, we let start_dash handle the velocity and just slide
@@ -180,19 +180,20 @@ func try_dash():
 func start_dash(direction: Vector2):
 	is_dashing = true
 	velocity = direction * DASH_SPEED
-	
+	# NEW: Activate the attack hitbox during the dash burst!
+	attack_area.monitoring = true
 	# Visual cue: Turn semi-transparent cyan during the dash
 	var original_color = visual_shape.color
 	visual_shape.color = Color(0.0, 1.0, 1.0, 0.5)
-	
 	# Wait for the dash to finish
 	await get_tree().create_timer(DASH_DURATION).timeout
-	
 	# Reset states
 	is_dashing = false
 	velocity = Vector2.ZERO
 	visual_shape.color = Color.WHITE # Return to normal active color
-	
+	# NEW: Turn off the attack hitbox immediately when the dash ends
+	attack_area.monitoring = false
+
 func resolve_death():
 	is_in_grace_period = false
 	Engine.time_scale = 1.0 # Unfreeze time
