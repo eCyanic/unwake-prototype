@@ -12,6 +12,9 @@ var is_dashing = false
 @export var SPEED = 300.0
 @export var DASH_SPEED = 900.0       # Snappy, high-velocity burst
 @export var DASH_DURATION = 0.15     # Short duration so it feels responsive
+@export_category("HITSTOP TUNING BENCH")
+@export var slowmo_intensity = 0.05   # Lower = slower time (0.0 = total freeze)
+@export var slowmo_duration = 0.12    # How long (in real seconds) the game stays slowed down
 
 @onready var resource_ui = $CanvasLayer/ResourceUI # Adjust this path to match your scene tree!
 @onready var parry_timer = $ParryWindowTimer
@@ -178,21 +181,43 @@ func try_dash():
 		start_dash(dash_dir)
 
 func start_dash(direction: Vector2):
+	# (We deleted the local slowmo declarations from here!)
+
 	is_dashing = true
 	velocity = direction * DASH_SPEED
-	# NEW: Activate the attack hitbox during the dash burst!
-	attack_area.monitoring = true
-	# Visual cue: Turn semi-transparent cyan during the dash
-	var original_color = visual_shape.color
-	visual_shape.color = Color(0.0, 1.0, 1.0, 0.5)
-	# Wait for the dash to finish
-	await get_tree().create_timer(DASH_DURATION).timeout
-	# Reset states
+	visual_shape.color = Color(0.0, 1.0, 1.0, 0.5) # Cyan flash
+	
+	var has_hit_this_dash = false 
+	var duration_timer = 0.0
+	
+	while duration_timer < DASH_DURATION:
+		var delta = get_process_delta_time()
+		duration_timer += delta
+		
+		var collision_info = move_and_collide(velocity * delta)
+		
+		if collision_info and not has_hit_this_dash:
+			var collider = collision_info.get_collider()
+			
+			if collider.name == "Boss" and collider.has_method("take_damage"):
+				has_hit_this_dash = true
+				
+				collider.take_damage(global_position)
+				
+				if "current_state" in collider and collider.current_state != collider.State.SWINGING:
+					if "knockback_velocity" in collider:
+						collider.knockback_velocity = direction * 350.0 
+				
+				# Uses the exported variables from the top of the script now!
+				Engine.time_scale = slowmo_intensity
+				await get_tree().create_timer(slowmo_duration, true).timeout
+				Engine.time_scale = 1.0
+			
+		await get_tree().process_frame
+
 	is_dashing = false
 	velocity = Vector2.ZERO
-	visual_shape.color = Color.WHITE # Return to normal active color
-	# NEW: Turn off the attack hitbox immediately when the dash ends
-	attack_area.monitoring = false
+	visual_shape.color = Color.WHITE
 
 func resolve_death():
 	is_in_grace_period = false

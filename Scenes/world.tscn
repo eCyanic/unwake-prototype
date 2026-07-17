@@ -7,11 +7,11 @@
 [node name="world" type="Node2D" unique_id=362501983]
 script = ExtResource("1_5a7ea")
 
+[node name="Camera2D" type="Camera2D" parent="." unique_id=2116067909]
+
 [node name="SpawnTimer" type="Timer" parent="." unique_id=611508651]
 wait_time = 2.0
 autostart = true
-
-[node name="Camera2D" type="Camera2D" parent="." unique_id=2116067909]
 
 [node name="Player" parent="." unique_id=402052298 instance=ExtResource("3_fo5ed")]
 position = Vector2(240, 59)
